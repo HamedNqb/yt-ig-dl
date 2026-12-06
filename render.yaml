@@ -31,6 +31,10 @@ services:
         value: https://yt-session-hamednqb-2026.onrender.com/
       - key: YOUTUBE_SESSION_INNERTUBE_CLIENT
         value: WEB_EMBEDDED
+      # اختیاری: اگر در داشبورد Render یک Secret File به نام cookies.json
+      # اضافه کنید، Cobalt آن را از این مسیر می‌خواند (جزئیات: FREE_HOSTING.md)
+      - key: COOKIE_PATH
+        value: /etc/secrets/cookies.json
 
   # یوتیوب: سازندهٔ poToken (Chromium) + آداپتور /get_pot
   - type: web
