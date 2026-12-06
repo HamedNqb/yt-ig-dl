@@ -9,8 +9,10 @@
 
 FROM ghcr.io/imputnet/cobalt:11
 
-COPY start-with-cookies.sh /app/start-with-cookies.sh
-RUN chmod 755 /app/start-with-cookies.sh
+# The upstream image runs as user "node" and /app is owned by it, so the
+# copied file must be owned by node too (otherwise chmod fails).
+# No exec bit needed: render.yaml runs it via "/bin/sh /app/...".
+COPY --chown=node:node start-with-cookies.sh /app/start-with-cookies.sh
 
 # Overridden by render.yaml's dockerCommand to run the wrapper above.
 CMD [ "node", "src/cobalt" ]
