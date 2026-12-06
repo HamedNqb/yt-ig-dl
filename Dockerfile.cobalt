@@ -1,0 +1,16 @@
+# Cobalt + cookies via env var
+#
+# Render's image-backed services don't support Secret Files, so we build a
+# thin wrapper around the official image instead. At boot, COOKIES_JSON
+# (an env var you set as secret in the dashboard) is written to a file that
+# Cobalt reads, then Cobalt starts normally.
+#
+# Nothing secret is baked into this image.
+
+FROM ghcr.io/imputnet/cobalt:11
+
+COPY start-with-cookies.sh /app/start-with-cookies.sh
+RUN chmod 755 /app/start-with-cookies.sh
+
+# Overridden by render.yaml's dockerCommand to run the wrapper above.
+CMD [ "node", "src/cobalt" ]

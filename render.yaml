@@ -5,9 +5,11 @@ services:
   # بکاند: Cobalt (ایメージ رسمی)
   - type: web
     name: cobalt-my-dl-2026
-    runtime: image
-    image:
-      url: ghcr.io/imputnet/cobalt:11
+    runtime: docker
+    dockerfilePath: ./Dockerfile.cobalt
+    dockerContext: .
+    # کوکی‌ها: اگر COOKIES_JSON تنظیم شده باشد، قبل از استارت در فایل نوشته می‌شود
+    dockerCommand: /bin/sh /app/start-with-cookies.sh
     plan: free
     region: oregon
     healthCheckPath: /
@@ -31,10 +33,12 @@ services:
         value: https://yt-session-hamednqb-2026.onrender.com/
       - key: YOUTUBE_SESSION_INNERTUBE_CLIENT
         value: WEB_EMBEDDED
-      # اختیاری: اگر در داشبورد Render یک Secret File به نام cookies.json
-      # اضافه کنید، Cobalt آن را از این مسیر می‌خواند (جزئیات: FREE_HOSTING.md)
+      # کوکی‌ها (اختیاری). مقدار COOKIES_JSON را هنگام Sync از داشبورد وارد کنید
+      # (sync: false یعنی در گیت ذخیره نمی‌شود). جزئیات: FREE_HOSTING.md
+      - key: COOKIES_JSON
+        sync: false
       - key: COOKIE_PATH
-        value: /etc/secrets/cookies.json
+        value: /tmp/cookies.json
 
   # یوتیوب: سازندهٔ poToken (Chromium) + آداپتور /get_pot
   - type: web
