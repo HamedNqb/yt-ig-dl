@@ -1,0 +1,29 @@
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: unless-stopped
+    container_name: cobalt
+    ports:
+      # اگر Caddy روی همان سرور است، فقط localhost باز میکنیم
+      - 127.0.0.1:9000:9000
+    environment:
+      # حتماً آدرس عمومی همان مسیری که در Caddy تعریف کردید
+      API_URL: "https://dl.example.com/api/"
+      # اگر کوکی دارید، خط بعدی را فعال کنید
+      # COOKIE_PATH: "/cookies.json"
+      # اگر میخواهید با Api-Key محافظت کنید، کلیدها را در api-keys.json بگذارید
+      # API_KEY_PATH: "/api-keys.json"
+    labels:
+      - com.centurylinklabs.watchtower.scope=cobalt
+    # volumes:
+    #   - ./cookies.json:/cookies.json:ro
+    #   - ./api-keys.json:/api-keys.json:ro
+
+  watchtower:
+    image: ghcr.io/containrrr/watchtower
+    restart: unless-stopped
+    command: --cleanup --scope cobalt --interval 900 --include-restarting
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

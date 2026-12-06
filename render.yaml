@@ -1,0 +1,34 @@
+# Render Blueprint — رایگان
+# IMPORTANT: نام با API_URL باید یکسان باشند. اگر نام سرویس را عوض کردید،
+# API_URL را هم دقیقاً همانطور عوض کنید: https://<NAME>.onrender.com/
+services:
+  # بکاند: Cobalt (ایメージ رسمی)
+  - type: web
+    name: cobalt-my-dl-2026
+    runtime: image
+    image:
+      url: ghcr.io/imputnet/cobalt:11
+    plan: free
+    region: oregon
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "9000"
+      - key: API_PORT
+        value: "9000"
+      - key: API_URL
+        value: https://cobalt-my-dl-2026.onrender.com/
+      - key: CORS_WILDCARD
+        value: "1"
+      - key: API_INSTANCE_COUNT
+        value: "1"
+      - key: TUNNEL_LIFESPAN
+        value: "120"
+      - key: DURATION_LIMIT
+        value: "3600"
+
+  # فرانتاند: همان PWA
+  - type: web
+    name: my-dl-pwa-2026
+    runtime: static
+    staticPublishPath: .
