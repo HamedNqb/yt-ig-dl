@@ -1,0 +1,7 @@
+FROM ghcr.io/imputnet/yt-session-generator:webserver
+
+COPY adapter.py ./adapter.py
+
+# Xvfb + Chromium token generator (background, port 8080, auto-respawn)
+# + adapter on $PORT (Render) bridging Cobalt /get_pot -> generator /token
+CMD ["/bin/sh", "-c", "Xvfb :99 -ac -screen 0 1280x720x16 -nolisten tcp >/dev/null 2>&1 & sleep 2; while true; do DISPLAY=:99 python potoken-generator.py --bind 127.0.0.1 --port 8080; sleep 5; done & exec python adapter.py"]

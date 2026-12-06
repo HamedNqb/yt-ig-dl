@@ -116,3 +116,13 @@ API_AUTH_REQUIRED: "1"
 - **سریعترین تست:** Render Blueprint بالا (۵ دقیقه، رایگان).
 - **پایدارترین:** VPS ارزان + Caddy (پولی ولی قابل اعتماد — README اصلی).
 - **رایگان و قابل اعتماد داخل ایران:** کامپیوتر خانگی + VPN + Cloudflare Tunnel.
+
+---
+
+## به‌روزرسانی: رفع بلاک یوتیوب روی IP دیتاسنتر (سرویس سوم)
+
+یوتیوب درخواست‌های Cobalt از IP دیتاسنتر Render را با خطای `fetch.fail` رد می‌کند. راه‌حل رسمی Cobalt، سرویس **`yt-session-generator`** است که با Chromium واقعی توکن `poToken` تولید می‌کند. این سرویس به Blueprint اضافه شده (`yt-session-hamednqb-2026`) و Cobalt از طریق متغیرهای `YOUTUBE_SESSION_SERVER` و `YOUTUBE_SESSION_INNERTUBE_CLIENT=WEB_EMBEDDED` از آن استفاده می‌کند.
+
+نکتهٔ فنی: Cobalt نسخهٔ ۱۱ توکن را با `POST /get_pot` می‌خواهد ولی جنریتور روی `/token` پاسخ می‌دهد؛ به همین دلیل یک آداپتور کوچک (`adapter.py` + `Dockerfile.session`) داخل همان کانتینر این دو را به هم وصل می‌کند.
+
+بعد از Sync در داشبورد Render، ساخت اولین توکن ۱ تا ۳ دقیقه طول می‌کشد (اجرای Chromium)؛ اگر اولین تلاش یوتیوب خطا داد، چند دقیقه صبر کنید و دوباره تست کنید. اگر نام `yt-session-hamednqb-2026` قبلاً گرفته شده بود، در `render.yaml` هم نام سرویس و هم مقدار `YOUTUBE_SESSION_SERVER` را با هم عوض کنید.

@@ -26,6 +26,24 @@ services:
         value: "120"
       - key: DURATION_LIMIT
         value: "3600"
+      # رفع بلاک یوتیوب روی IP دیتاسنتر: توکن poToken از سرویس سوم
+      - key: YOUTUBE_SESSION_SERVER
+        value: https://yt-session-hamednqb-2026.onrender.com/
+      - key: YOUTUBE_SESSION_INNERTUBE_CLIENT
+        value: WEB_EMBEDDED
+
+  # یوتیوب: سازندهٔ poToken (Chromium) + آداپتور /get_pot
+  - type: web
+    name: yt-session-hamednqb-2026
+    runtime: docker
+    dockerfilePath: ./Dockerfile.session
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "10000"
 
   # فرانتاند: همان PWA
   - type: web
