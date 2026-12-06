@@ -143,15 +143,24 @@ const ERR = {
   'error.url.invalid': 'لینک نامعتبر است.',
   'error.service.unsupported': 'این سرویس توسط سرور پشتیبانی نمیشود.',
   'error.video.notFound': 'ویدیو پیدا نشد (خصوصی یا حذف شده؟).',
-  'error.video.ageRestricted': 'ویدیو محدودیت سنی دارد. باید کوکی YouTube را در سرور تنظیم کنید.',
-  'error.youtube.signIn': 'یوتیوب نیاز به ورود دارد: کوکی youtube را در cobalt تنظیم کنید.',
-  'error.instagram.private': 'این حساب خصوصی است و قابل دانلود نیست.',
+  'error.video.ageRestricted': 'محتوای محدودیت سنی دارد. کوکی را در سرور تنظیم کنید.',
+  'error.youtube.signIn': 'یوتیوب نیاز به ورود دارد.',
+  'error.instagram.private': 'این حساب خصوصی است؛ کوکی اینستاگرام را روی سرور بگذارید.',
   'error.instagram.ageRestricted': 'محتوای اینستاگرام محدودیت سنی دارد.',
   'error.auth.missing': 'سرور نیاز به کلید API دارد. آن را در تنظیمات وارد کنید.',
   'error.rateLimit': 'سرور موقتاً شلوغ است. کمی صبر کنید.',
+  'error.api.rate_exceeded': 'درخواست‌ها زیاد شده؛ یک دقیقه صبر کنید.',
   'error.api.unreachable': 'سرور در دسترس نیست (VPN / آدرس API را چک کنید).'
 };
-function errText(code) { return ERR[code] || ('خطا: ' + code); }
+function errText(code, ctx) {
+  if (code === 'error.api.fetch.fail') {
+    if (ctx?.service === 'youtube') {
+      return 'یوتیوب روی این سرور در دسترس نیست (سرور IP دیتاسنتر دارد). فعلاً فقط اینستاگرام فعال است.';
+    }
+    return 'سرور نتوانست محتوا را بگیرد. لینک را چک کنید یا کمی بعد دوباره تلاش کنید.';
+  }
+  return ERR[code] || ('خطا: ' + code);
+}
 
 function itemNode(item, i) {
   const box = document.createElement('div');
@@ -224,7 +233,7 @@ async function run(raw) {
   setStatus('در حال ارتباط با سرور…');
   try {
     const data = await callCobalt(url);
-    if (data.status === 'error') { setStatus(errText(data.error?.code), 'err'); return; }
+    if (data.status === 'error') { setStatus(errText(data.error?.code, data.error?.context), 'err'); return; }
     if (data.status === 'picker') { showPicker(data); setStatus('پیدا شد. فایل مورد نظرتو انتخاب کن.', 'ok'); return; }
     if (data.status === 'local-processing') { showLocalProcessing(data); setStatus('فایل به صورت تکه ای آماده شد.', 'ok'); return; }
     if (data.status === 'tunnel' || data.status === 'redirect') {
