@@ -1,7 +1,11 @@
 FROM ghcr.io/imputnet/yt-session-generator:webserver
 
 COPY adapter.py ./adapter.py
+COPY patched_extractor.py ./potoken_generator/extractor.py
 
-# Xvfb + Chromium token generator (background, port 8080, auto-respawn)
-# + adapter on $PORT (Render) bridging Cobalt /get_pot -> generator /token
-CMD ["/bin/sh", "-c", "Xvfb :99 -ac -screen 0 1280x720x16 -nolisten tcp >/dev/null 2>&1 & sleep 2; while true; do DISPLAY=:99 python potoken-generator.py --bind 127.0.0.1 --port 8080; sleep 5; done & exec python adapter.py"]
+ENV PYTHONUNBUFFERED=1
+
+# Xvfb + Chromium token generator (background, port 8080, auto-respawn,
+# retry every 120s) + adapter on $PORT (Render) bridging Cobalt
+# /get_pot -> generator /token. Smaller Xvfb screen saves RAM/CPU.
+CMD ["/bin/sh", "-c", "Xvfb :99 -ac -screen 0 800x600x16 -nolisten tcp >/dev/null 2>&1 & sleep 2; while true; do DISPLAY=:99 python -u potoken-generator.py --bind 127.0.0.1 --port 8080 --update-interval 120; sleep 5; done & exec python -u adapter.py"]
